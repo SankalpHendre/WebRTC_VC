@@ -19,35 +19,30 @@ const PatientLogin = () => {
 
   return (
     <>
-    <div style={{display: "flex",
-          justifyContent: "center",
-          alignItems: "center",}}>
-    <h2 >🏥 Patient</h2>
-    </div>
-    <div className="homepage-container">
-      <h2>Join Video Call</h2>
-
-      <div>
-        <form onSubmit={joinRoom}>
-        <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-                  />
-        <input
-          placeholder="Room ID"
-          value={roomId}
-          onChange={(e) => setRoomId(e.target.value)}
-          required
+     <div className="lobby-container">
+            <form onSubmit={joinRoom}>
+                <h4>🧑 Patient Login</h4>
+                <input
+                    type="email"
+                    id="email"
+                    value={email}
+                    placeholder="Enter Email"
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
                 />
-
-        <button>
-          Join Room
-        </button>
-        </form>
-      </div>
-    </div>
+                <br />
+                <input
+                    type="text"
+                    id="room"
+                    value={roomId}
+                    placeholder="Enter room"
+                    onChange={(e) => setRoomId(e.target.value)}
+                    required
+                />
+                <br />
+                <button className="lobby-btn1">Join</button>
+            </form>
+        </div>
     </>
   );
 };

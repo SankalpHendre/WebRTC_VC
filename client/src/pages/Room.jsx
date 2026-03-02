@@ -1,20 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import "./Room.css";
-// import PatientClinicDropdown from "../components/PatientClinicDropdown";
-import { IoPersonAdd } from "react-icons/io5";
-import { FaVideo, FaVideoSlash, FaMicrophoneAlt } from "react-icons/fa";
-import { IoMdMicOff } from "react-icons/io";
-import { MdCallEnd } from "react-icons/md";
-import { HiMiniSpeakerWave } from "react-icons/hi2";
-import { HiMiniSpeakerXMark } from "react-icons/hi2";
+import '../components/minScreen.css';
+import Draggable from 'react-draggable';
+import { FiMaximize2 } from "react-icons/fi";
 import RightSideBar from "../components/RightSideBar";
-import Transcript from "../components/Transcript";
-import Chat from "../components/Chat";
-import Information from "../components/Information";
-import Appointment from "../components/Appointment";
-import AppointmentDetails from "../components/AppointmentDetails";
 import TopNav from "../components/TopNav";
+import ChatSidebar from "../components/ChatSidebar";
+import TransSideBar from "../components/TransSideBar";
+import InfoSideBar from "../components/InfoSideBar";
+import ApptDetails from "../components/ApptDetails";
+import RemoteVideo from "../components/RemoteVideo";
 const VideoRoom = () => {
   const { roomId } = useParams();
 
@@ -27,6 +23,10 @@ const VideoRoom = () => {
   const peerRef = useRef(null);
   const localStreamRef = useRef(null);
   const remoteStreamRef = useRef(new MediaStream());
+  const screenStreamRef = useRef(null);
+  const [activeSidebar, setActiveSidebar] = useState(null);
+  const activeSidebarRef = useRef(activeSidebar);
+  const nodeRef = useRef(null);
 
   // STT refs
   const sttSocketRef = useRef(null);
@@ -38,7 +38,7 @@ const VideoRoom = () => {
   const [sttConnected, setSttConnected] = useState(false);
   const [isCaller, setIsCaller] = useState(false);
   const [myStream, setMyStream] = useState(null);
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [micOn, setMicOn] = useState(true);
   const [cameraOn, setCameraOn] = useState(true);
@@ -46,7 +46,89 @@ const VideoRoom = () => {
   const [selectedClinic, setSelectedClinic] = useState("");
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [speakerOn, setSpeakerOn] = useState(true);
-  const [active, setActive] = useState("chat");
+  const [patientMuted, setPatientMuted] = useState(false);
+  const [name, setName] = useState("Sankalp Hendre");
+  const [chatMessages, setChatMessages] = useState([]);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [unreadChat, setUnreadChat] = useState(false);
+  const [isMini, setIsMini] = useState(false);
+  const role = 'Doctor'
+
+
+  /* =========================
+       Screeen Share
+   ========================== */
+  const toggleScreenShare = async () => {
+    if (!isScreenSharing) {
+      try {
+        // 1. Get the screen stream
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        screenStreamRef.current = screenStream;
+
+        // 2. Find the video sender and replace the track
+        const videoTrack = screenStream.getVideoTracks()[0];
+        const sender = peerRef.current.getSenders().find((s) => s.track.kind === "video");
+
+        if (sender) {
+          sender.replaceTrack(videoTrack);
+        }
+
+        // 3. Update local UI preview
+        localVideoRef.current.srcObject = screenStream;
+        setIsScreenSharing(true);
+
+        // 4. Handle user clicking "Stop Sharing" in the browser's native bar
+        videoTrack.onended = () => {
+          stopScreenShare();
+        };
+      } catch (err) {
+        console.error("Error sharing screen:", err);
+      }
+    } else {
+      stopScreenShare();
+    }
+  };
+
+  const stopScreenShare = () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((track) => track.stop());
+    }
+
+    // Revert back to the camera track
+    const cameraTrack = localStreamRef.current.getVideoTracks()[0];
+    const sender = peerRef.current.getSenders().find((s) => s.track.kind === "video");
+
+    if (sender) {
+      sender.replaceTrack(cameraTrack);
+    }
+
+    // Restore camera preview locally
+    localVideoRef.current.srcObject = localStreamRef.current;
+    setIsScreenSharing(false);
+  };
+
+
+
+
+
+  /* =========================
+      Send Chat Mesggage
+  ========================== */
+
+  const sendChatMessage = (text) => {
+    if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
+      const messageData = {
+        type: "chat",
+        text: text,
+        sender: name, // Uses the 'name' state already in your component
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      socketRef.current.send(JSON.stringify(messageData));
+
+      // Add own message to local state
+      setChatMessages((prev) => [...prev, messageData]);
+    }
+  };
   /* =========================
       Create Peer Connection
   ========================== */
@@ -55,6 +137,9 @@ const VideoRoom = () => {
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
 
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = remoteStreamRef.current;
+    }
     remoteVideoRef.current.srcObject = remoteStreamRef.current;
 
     peerRef.current.ontrack = (event) => {
@@ -130,7 +215,7 @@ const VideoRoom = () => {
   useEffect(() => {
     // socketRef.current = new WebSocket(`ws://127.0.0.1:8000/ws/call/${roomId}/`);
     socketRef.current = new WebSocket(
-      `ws://192.168.10.192:8000/ws/call/${roomId}/`,
+      `ws://127.0.0.1:8000/ws/call/${roomId}/`,
     );
 
     createPeer();
@@ -145,6 +230,14 @@ const VideoRoom = () => {
 
     socketRef.current.onmessage = async (e) => {
       const data = JSON.parse(e.data);
+      if (data.type === "chat") {
+        console.log("New message received:", data);
+        setChatMessages((prev) => [...prev, data]);
+
+        if (activeSidebarRef.current !== "chat") {
+          setUnreadChat(true);
+        }
+      }
 
       if (data.type === "offer") {
         await startCamera();
@@ -182,6 +275,13 @@ const VideoRoom = () => {
     };
   }, [roomId]);
 
+  useEffect(() => {
+    activeSidebarRef.current = activeSidebar;
+    if (activeSidebar === "chat") {
+      setUnreadChat(false);
+    }
+  }, [activeSidebar]);
+
   /* =========================
       STT: Connect to Django Gateway
   ========================== */
@@ -191,7 +291,7 @@ const VideoRoom = () => {
     // Connect to Django STT WebSocket
     sttSocketRef.current = new WebSocket(
       //  `ws://127.0.0.1:8000/ws/stt/${roomId}/`,
-      `ws://192.168.10.192:8000/ws/stt/${roomId}/`,
+      `ws://127.0.0.1:8000/ws/stt/${roomId}/`,
     );
 
     sttSocketRef.current.onopen = () => {
@@ -215,9 +315,14 @@ const VideoRoom = () => {
 
         if (data.type === "transcript") {
           const timestamp = new Date().toLocaleTimeString();
-          // const newLine = `[${timestamp}] ${data.speaker}: ${data.text}\n`;
-          const newLine = ` ${data.speaker}: ${data.text}\n`;
-          setNotes((prev) => prev + newLine);
+          const newEntry = {
+            speaker: data.speaker,
+            text: data.text,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            role: data.speaker === "Doctor" ? "doctor-note" : "patient-note"
+          };
+
+          setNotes((prev) => [...prev, newEntry]);
         }
 
         if (data.type === "error") {
@@ -344,7 +449,7 @@ const VideoRoom = () => {
     try {
       // const response = await fetch("http://127.0.0.1:8000/api/save-notes/", {
       const response = await fetch(
-        "http://192.168.10.192:8000/api/save-notes/",
+        "http://127.0.0.1:8000/api/save-notes/",
         {
           method: "POST",
           headers: {
@@ -429,223 +534,37 @@ const VideoRoom = () => {
       UI
   ========================== */
   return (
-    <div className="consult-container">
-      <div
-        style={{
-          marginBottom: 20,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <h2>🩺 Doctor Room: {roomId}</h2>
-      </div>
-      {/*<div
-        style={{
-          marginBottom: 20,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <p style={{ color: connected ? "green" : "orange", margin: 5 }}>
-           {connected ? "✅ Connected" : "⏳ Connecting..."}
-        </p>
-        </div>*/}
-      <div
-        style={{
-          marginBottom: 20,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <p style={{ color: sttConnected ? "green" : "orange", margin: 5 }}>
-          {sttConnected
-            ? "✅ Connected to Patient "
-            : "⏳ Connecting to Patient"}
-        </p>
-      </div>
-      <div
-        style={{
-          marginBottom: 20,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <div className="center-wrapper">
-          {/* <PatientClinicDropdown
-            selectedPatient={selectedPatient}
-            setSelectedPatient={setSelectedPatient}
-            selectedClinic={selectedClinic}
-            setSelectedClinic={setSelectedClinic}
-            selectedDoctor={selectedDoctor}
-            setSelectedDoctor={setSelectedDoctor}
-          /> */}
+    <>
+      
+
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', minHeight: '100%', background: 'rgba(250, 250, 250, 1)' }}>
+           <button onClick={startCall}>call</button>
+          <div style={{ background: 'white',display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center', borderRadius: '16px', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',width:'80%' }}>
+            <TopNav roomId={roomId} setIsMini={setIsMini}></TopNav>
+            <div style={{ display: 'flex', background: 'white', borderBottomRightRadius: '16px', borderBottomLeftRadius: '16px', height: '100%', width: '100%' }}>
+              <RemoteVideo mode="full" myStream={localVideoRef} remoteStream={remoteVideoRef} patientMuted={patientMuted} toggleVideo={toggleCamera} toggleAudio={toggleMic} endCall={endCall} isSidebarOpen={!!activeSidebar} name={name} role={role} toggleScreenShare={toggleScreenShare} isScreenSharing={isScreenSharing} VideoOn={cameraOn}></RemoteVideo>
+              <RightSideBar
+                activeSidebar={activeSidebar}
+                setActiveSidebar={setActiveSidebar}
+                unreadChat={unreadChat}
+              ></RightSideBar>
+              {activeSidebar === "chat" && <ChatSidebar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} messages={chatMessages} onSendMessage={sendChatMessage} myName={name} />}
+              {activeSidebar === "notes" && <TransSideBar notes={notes} activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+              {activeSidebar === "person" && <InfoSideBar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+              {activeSidebar === "alert" && <ApptDetails activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+            </div>
+
+
+
+
+          </div>
         </div>
-      </div>
-      <div
-        style={{
-          marginBottom: 20,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        {!isCaller && (
-          <button
-            onClick={startCall}
-            className="call-btn enabled"
-            style={{
-              padding: "10px 20px",
-              fontSize: 16,
-              backgroundColor: "#4CAF50",
-              color: "white",
-              border: "none",
-              borderRadius: 5,
-              cursor: "pointer",
-              marginBottom: 20,
-            }}
-          >
-            📞 Start Call
-          </button>
-        )}
-      </div>
-      <div className="call-layout">
-        {/* VIDEO AREA */}
-           <TopNav/>
-        <div className="remote-container">
+
+
      
-          <div className="call-header">
-            <div className="user-badge">Patient</div>
-            <div className="timer-badge">04:60</div>
-          </div>
 
-          <video
-            ref={remoteVideoRef}
-            autoPlay
-            playsInline
-            className="remote-video"
-          />
 
-          {/* Local Video */}
-          <div className="local-container">
-            <div className="you-badge">You</div>
-            <video
-              ref={localVideoRef}
-              autoPlay
-              muted
-              playsInline
-              className="local-video"
-            />
-          </div>
-
-          {/* Controls */}
-          <div className="call-controls">
-            {!isCaller && (
-              <button className="control-btn" onClick={startCall}>
-                Start
-              </button>
-            )}
-
-            <button onClick={toggleMic} className="control-btn">
-              {micOn ? (
-                <FaMicrophoneAlt />
-              ) : (
-                <IoMdMicOff style={{ color: "red" }} />
-              )}
-            </button>
-
-            <button className="end-call-circle" onClick={endCall}>
-              <MdCallEnd color="white" />
-            </button>
-
-            <button onClick={toggleCamera} className="control-btn">
-              {cameraOn ? (
-                <FaVideo />
-              ) : (
-                <FaVideoSlash style={{ color: "red" }} />
-              )}
-            </button>
-
-            <button onClick={toggleSpeaker} className="control-btn">
-              {speakerOn ? (
-                <HiMiniSpeakerWave />
-              ) : (
-                <HiMiniSpeakerXMark style={{ color: "red" }} />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* SIDEBAR — OUTSIDE */}
-
-  {!active && (
-            <RightSideBar active={active} setActive={setActive} />
-          )}
-
-  {active && (
-    <div className="sidebar-section">
-         <AppointmentDetails active={active} setActive={setActive} />
-      {active === "chat" && <Chat />}
-      {active === "Transcript" && <Transcript notes={notes} />}
-      {active === "info" && <Information />}
-      {active === "appt" && <Appointment />}
-
-    </div>
-  )}
-      </div>
-      <div>
-        {myStream && (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              marginTop: "15px",
-            }}
-          ></div>
-        )}
-      </div>
-      <div className="speech-container">
-        <h3>📝 Consultation Notes</h3>
-        <textarea
-          rows="15"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="Live conversation transcript will appear here..."
-          style={{
-            width: "100%",
-            padding: "10px",
-            fontSize: 14,
-            height: "140px",
-            fontFamily: "monospace",
-            border: "1px solid #ccc",
-            borderRadius: 5,
-            marginTop: 10,
-            resize: "vertical",
-          }}
-        />
-
-        <div>
-          <button
-            onClick={saveNotes}
-            disabled={isSaving}
-            style={{
-              padding: "8px 16px",
-              fontSize: 14,
-              backgroundColor: isSaving ? "#ccc" : "#2196F3",
-              color: "white",
-              border: "none",
-              borderRadius: 5,
-              cursor: isSaving ? "not-allowed" : "pointer",
-            }}
-          >
-            {isSaving ? "💾 Saving..." : "💾 Save Notes"}
-          </button>
-        </div>
-      </div>
-    </div>
+    </>
   );
 };
 

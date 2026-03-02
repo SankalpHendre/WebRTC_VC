@@ -21,38 +21,29 @@ const Homepage = () => {
   };
 
   return (
-    <div>
-        <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-      <h2 style={{marginTop: "20px",}}>🩺 Doctor</h2>
-      </div>
-     
-      <div className="homepage-container">
-        <h2>Create Video Call</h2>
-
-        <div>
-          <form onSubmit={joinRoom}>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              placeholder="Room ID (optional)"
-              value={roomId}
-              onChange={(e) => setRoomId(e.target.value)}
-            />
-
-            <button>Create Room</button>
-          </form>
-        </div>
-      </div>
+    <div className="lobby-container">
+      <form onSubmit={joinRoom}>
+        <h4>👨‍⚕️ Doctor Login</h4>
+        <input
+          type="email"
+          id="email"
+          value={email}
+          placeholder="Enter Email"
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <br />
+        <input
+          type="text"
+          id="room"
+          value={roomId}
+          placeholder="Enter room"
+          onChange={(e) => setRoomId(e.target.value)}
+          required
+        />
+        <br />
+        <button className="lobby-btn1">Join</button>
+      </form>
     </div>
   );
 };

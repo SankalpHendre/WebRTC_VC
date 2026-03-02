@@ -1,4 +1,4 @@
-.homepage-container {
+/* .homepage-container {
   width: 420px;
   padding: 20px;
   margin: 80px auto;
@@ -13,7 +13,7 @@
 }
 
 /* INPUT */
-.homepage-container input {
+/* .homepage-container input {
   width: 90%;
   font-size: 18px;
   padding: 12px 16px;
@@ -32,7 +32,7 @@
 }
 
 /* BUTTON */
-.homepage-container button {
+/* .homepage-container button {
   font-size: 18px;
   padding: 12px;
   margin-left: 140px;
@@ -47,12 +47,73 @@
   font-weight: 600;
 
   transition: background 0.2s, transform 0.1s;
-}
-
+} */
+/* 
 .homepage-container button:hover {
   background: #4338ca;
 }
 
 .homepage-container button:active {
   transform: scale(0.97);
+} */ 
+
+.lobby-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  
 }
+
+
+.lobby-container form {
+  width: 360px;
+  background: #ffffff;
+  padding: 30px 28px;
+  border-radius: 16px;
+  text-align: center;
+  border: 1px solid black;
+}
+
+
+.lobby-container form::before {
+  content: "🩺 Join Consultation";
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  color: #1e3a8a;
+}
+
+
+.lobby-container input {
+  width: 90%;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  margin-right: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.lobby-btn1 {
+  width: 100%;
+  padding: 12px;
+  border-radius: 35px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+
+
+
+
+
