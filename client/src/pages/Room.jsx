@@ -537,21 +537,30 @@ const VideoRoom = () => {
     <>
       
 
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', minHeight: '100%', background: 'rgba(250, 250, 250, 1)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', background: 'rgba(250, 250, 250, 1)'}}>
            <button onClick={startCall}>call</button>
-          <div style={{ background: 'white',display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center', borderRadius: '16px', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',width:'80%' }}>
-            <TopNav roomId={roomId} setIsMini={setIsMini}></TopNav>
+          <div className={`${isMini ? "min-body" : "max-body"}`}>
+            <TopNav roomId={roomId} isMini={isMini} setIsMini={setIsMini}></TopNav>
             <div style={{ display: 'flex', background: 'white', borderBottomRightRadius: '16px', borderBottomLeftRadius: '16px', height: '100%', width: '100%' }}>
-              <RemoteVideo mode="full" myStream={localVideoRef} remoteStream={remoteVideoRef} patientMuted={patientMuted} toggleVideo={toggleCamera} toggleAudio={toggleMic} endCall={endCall} isSidebarOpen={!!activeSidebar} name={name} role={role} toggleScreenShare={toggleScreenShare} isScreenSharing={isScreenSharing} VideoOn={cameraOn}></RemoteVideo>
-              <RightSideBar
+              <RemoteVideo   mode={ `${isMini ? "mini" : "full"}`} myStream={localVideoRef} remoteStream={remoteVideoRef} patientMuted={patientMuted} toggleVideo={toggleCamera} toggleAudio={toggleMic} endCall={endCall} isSidebarOpen={!!activeSidebar} name={name} role={role} toggleScreenShare={toggleScreenShare} isScreenSharing={isScreenSharing} VideoOn={cameraOn}></RemoteVideo>
+              {
+                !isMini && <RightSideBar
                 activeSidebar={activeSidebar}
                 setActiveSidebar={setActiveSidebar}
                 unreadChat={unreadChat}
               ></RightSideBar>
-              {activeSidebar === "chat" && <ChatSidebar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} messages={chatMessages} onSendMessage={sendChatMessage} myName={name} />}
-              {activeSidebar === "notes" && <TransSideBar notes={notes} activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
-              {activeSidebar === "person" && <InfoSideBar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
-              {activeSidebar === "alert" && <ApptDetails activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+              }
+              
+         
+                
+                
+                {!isMini && activeSidebar === "chat" && <ChatSidebar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} messages={chatMessages} onSendMessage={sendChatMessage} myName={name} />}
+                {!isMini && activeSidebar === "notes" && <TransSideBar notes={notes} activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+                {!isMini && activeSidebar === "person" && <InfoSideBar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+                {!isMini && activeSidebar === "alert" && <ApptDetails activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+                
+            
+              
             </div>
 
 

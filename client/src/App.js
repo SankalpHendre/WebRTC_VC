@@ -25,7 +25,7 @@ function App() {
       <Route path="/viewtranscript" element={<ViewTranscript></ViewTranscript>} />
       <Route path="/patientfeedback" element={<PatientFeedback></PatientFeedback>} />
       <Route path="/thanks" element={<SubmitFeedback></SubmitFeedback>} />
-      <Route path="/minscreen/:roomId" element={<MinScreen></MinScreen>} />
+      <Route path="/minscreen" element={<MinScreen></MinScreen>} />
     </Routes>
   );
 }

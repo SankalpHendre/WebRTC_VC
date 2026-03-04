@@ -14,7 +14,7 @@ const MinScreen = () => {
             <Draggable nodeRef={nodeRef}>
                 <div ref={nodeRef} className='min-body'>
                     <div className="min-navbar">
-                        <div className="min-icon" onClick={() => navigate(`/room`)}>
+                        <div className="min-icon">
                             <FiMaximize2></FiMaximize2>
                         </div>
                     </div>

@@ -4,6 +4,7 @@
   box-sizing: border-box;
   transition: all 0.3s ease;
   top: 0px;
+  height: 3vh;
 }
 
 /* Inner layout */
