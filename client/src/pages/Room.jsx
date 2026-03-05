@@ -27,6 +27,7 @@ const VideoRoom = () => {
   const [activeSidebar, setActiveSidebar] = useState(null);
   const activeSidebarRef = useRef(activeSidebar);
   const nodeRef = useRef(null);
+  const iceQueue = useRef([]); // Holds candidates that arrive too early
 
   // STT refs
   const sttSocketRef = useRef(null);
@@ -215,7 +216,7 @@ const VideoRoom = () => {
   useEffect(() => {
     // socketRef.current = new WebSocket(`ws://127.0.0.1:8000/ws/call/${roomId}/`);
     socketRef.current = new WebSocket(
-      `ws://127.0.0.1:8000/ws/call/${roomId}/`,
+      `ws://192.168.10.155:8000/ws/call/${roomId}/`,
     );
 
     createPeer();
@@ -268,6 +269,60 @@ const VideoRoom = () => {
       }
     };
 
+    // socketRef.current.onmessage = async (e) => {
+    //   const data = JSON.parse(e.data);
+
+    //   // 1. Handle incoming ICE Candidates
+    //   if (data.type === "ice") {
+    //     const candidate = new RTCIceCandidate(data.candidate);
+    //     // Only add if we have the remote description, otherwise queue it
+    //     if (peerRef.current.remoteDescription && peerRef.current.remoteDescription.type) {
+    //       try {
+    //         await peerRef.current.addIceCandidate(candidate);
+    //       } catch (err) {
+    //         console.error("ICE error:", err);
+    //       }
+    //     } else {
+    //       iceQueue.current.push(candidate);
+    //     }
+    //   }
+
+    //   // 2. Handle incoming Offer
+    //   if (data.type === "offer") {
+    //     await startCamera();
+    //     await peerRef.current.setRemoteDescription(new RTCSessionDescription(data.offer));
+
+    //     // Flush queued ICE candidates
+    //     while (iceQueue.current.length > 0) {
+    //       await peerRef.current.addIceCandidate(iceQueue.current.shift());
+    //     }
+
+    //     const answer = await peerRef.current.createAnswer();
+    //     await peerRef.current.setLocalDescription(answer);
+    //     socketRef.current.send(JSON.stringify({ type: "answer", answer }));
+    //   }
+
+    //   // 3. Handle incoming Answer
+    //   if (data.type === "answer") {
+    //     await peerRef.current.setRemoteDescription(new RTCSessionDescription(data.answer));
+
+    //     // Flush queued ICE candidates
+    //     while (iceQueue.current.length > 0) {
+    //       await peerRef.current.addIceCandidate(iceQueue.current.shift());
+    //     }
+    //   }
+
+    //   // 4. Handle Chat
+    //   if (data.type === "chat") {
+    //     setChatMessages((prev) => [...prev, data]);
+    //     if (activeSidebarRef.current !== "chat") {
+    //       setUnreadChat(true);
+    //     }
+    //   }
+    // };
+
+
+
     return () => {
       socketRef.current?.close();
       peerRef.current?.close();
@@ -291,7 +346,7 @@ const VideoRoom = () => {
     // Connect to Django STT WebSocket
     sttSocketRef.current = new WebSocket(
       //  `ws://127.0.0.1:8000/ws/stt/${roomId}/`,
-      `ws://127.0.0.1:8000/ws/stt/${roomId}/`,
+      `ws://192.168.10.155:8000/ws/stt/${roomId}/`,
     );
 
     sttSocketRef.current.onopen = () => {
@@ -535,42 +590,42 @@ const VideoRoom = () => {
   ========================== */
   return (
     <>
-      
 
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', background: 'rgba(250, 250, 250, 1)'}}>
-           <button onClick={startCall}>call</button>
-          <div className={`${isMini ? "min-body" : "max-body"}`}>
-            <TopNav roomId={roomId} isMini={isMini} setIsMini={setIsMini}></TopNav>
-            <div style={{ display: 'flex', background: 'white', borderBottomRightRadius: '16px', borderBottomLeftRadius: '16px', height: '100%', width: '100%' }}>
-              <RemoteVideo   mode={ `${isMini ? "mini" : "full"}`} myStream={localVideoRef} remoteStream={remoteVideoRef} patientMuted={patientMuted} toggleVideo={toggleCamera} toggleAudio={toggleMic} endCall={endCall} isSidebarOpen={!!activeSidebar} name={name} role={role} toggleScreenShare={toggleScreenShare} isScreenSharing={isScreenSharing} VideoOn={cameraOn}></RemoteVideo>
-              {
-                !isMini && <RightSideBar
+
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', background: 'rgba(250, 250, 250, 1)' }}>
+        <button onClick={startCall}>call</button>
+        <div className={`${isMini ? "min-body" : "max-body"}`}>
+          <TopNav roomId={roomId} isMini={isMini} setIsMini={setIsMini}></TopNav>
+          <div style={{ display: 'flex', background: 'white', borderBottomRightRadius: '16px', borderBottomLeftRadius: '16px', height: '100%', width: '100%' }}>
+            <RemoteVideo mode={`${isMini ? "mini" : "full"}`} myStream={localVideoRef} remoteStream={remoteVideoRef} patientMuted={patientMuted} toggleVideo={toggleCamera} toggleAudio={toggleMic} endCall={endCall} isSidebarOpen={!!activeSidebar} name={name} role={role} toggleScreenShare={toggleScreenShare} isScreenSharing={isScreenSharing} VideoOn={cameraOn}></RemoteVideo>
+            {
+              !isMini && <RightSideBar
                 activeSidebar={activeSidebar}
                 setActiveSidebar={setActiveSidebar}
                 unreadChat={unreadChat}
               ></RightSideBar>
-              }
-              
-         
-                
-                
-                {!isMini && activeSidebar === "chat" && <ChatSidebar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} messages={chatMessages} onSendMessage={sendChatMessage} myName={name} />}
-                {!isMini && activeSidebar === "notes" && <TransSideBar notes={notes} activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
-                {!isMini && activeSidebar === "person" && <InfoSideBar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
-                {!isMini && activeSidebar === "alert" && <ApptDetails activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
-                
-            
-              
-            </div>
+            }
 
+
+
+
+            {!isMini && activeSidebar === "chat" && <ChatSidebar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} messages={chatMessages} onSendMessage={sendChatMessage} myName={name} />}
+            {!isMini && activeSidebar === "notes" && <TransSideBar notes={notes} activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+            {!isMini && activeSidebar === "person" && <InfoSideBar activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
+            {!isMini && activeSidebar === "alert" && <ApptDetails activeSidebar={activeSidebar} setActiveSidebar={setActiveSidebar} />}
 
 
 
           </div>
+
+
+
+
         </div>
+      </div>
 
 
-     
+
 
 
     </>

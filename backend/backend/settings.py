@@ -20,7 +20,7 @@ SECRET_KEY = 'django-insecure-we*aepo1()fggdp1z*dun%62rom!4e*p8^p0s&clg*z-bn_31s
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["192.168.10.192", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["192.168.10.155", "localhost", "127.0.0.1"]
 
 
 # Application definition
@@ -44,7 +44,11 @@ ASGI_APPLICATION = "backend.asgi.application"
 
 CHANNEL_LAYERS = {
     "default": {
-        "BACKEND": "channels.layers.InMemoryChannelLayer",
+         "BACKEND": "channels.layers.InMemoryChannelLayer",
+        # "BACKEND": "channels_redis.core.RedisChannelLayer",
+        # "CONFIG": {
+        #     "hosts": [("127.0.0.1", 6379)],
+        # },
     },
 }
 
@@ -127,14 +131,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
-    
-     "http://192.168.10.192:3000",
+    "http://127.0.0.1:3000",
+     "http://192.168.10.155:3000",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-     "http://192.168.10.192:3000",
+     "http://192.168.10.155:3000",
     
 ]
 

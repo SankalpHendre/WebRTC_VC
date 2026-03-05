@@ -300,6 +300,26 @@ class STTConsumer(AsyncWebsocketConsumer):
             print(f"🚀 Deepgram Live connected for {self.role}")
         except Exception as e:
             print(f"❌ Deepgram Auth Error: {e}")
+            
+    # consumers.py
+
+# async def connect_to_deepgram(self):
+#     # Change encoding to linear16 because you are sending Int16Array (PCM)
+#     deepgram_url = (
+#         "wss://api.deepgram.com/v1/listen"
+#         "?model=nova-2&punctuate=true&interim_results=true"
+#         "&encoding=linear16&sample_rate=16000&channels=1"
+#     )
+    
+#     try:
+#         self.deepgram_ws = await websockets.connect(
+#             deepgram_url,
+#             extra_headers={"Authorization": f"Token {settings.DEEPGRAM_API_KEY}"}
+#         )
+#         self.deepgram_listener = asyncio.create_task(self.listen_to_deepgram())
+#         print(f"🚀 Deepgram PCM stream connected for {self.role}")
+#     except Exception as e:
+#         print(f"❌ Deepgram Auth Error: {e}")
 
     async def listen_to_deepgram(self):
         try:

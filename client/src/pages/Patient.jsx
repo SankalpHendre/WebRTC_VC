@@ -21,6 +21,7 @@ const Patient = () => {
   const screenStreamRef = useRef(null);
   const [activeSidebar, setActiveSidebar] = useState(null);
   const activeSidebarRef = useRef(activeSidebar);
+  const iceQueue = useRef([]);
 
   // STT refs
   const sttSocketRef = useRef(null);
@@ -191,7 +192,7 @@ const Patient = () => {
   useEffect(() => {
     // socketRef.current = new WebSocket(`ws://127.0.0.1:8000/ws/call/${roomId}/`);
     socketRef.current = new WebSocket(
-      `ws://127.0.0.1:8000/ws/call/${roomId}/`,
+      `ws://192.168.10.155:8000/ws/call/${roomId}/`,
     );
 
     createPeer();
@@ -244,6 +245,59 @@ const Patient = () => {
       }
     };
 
+    // socketRef.current.onmessage = async (e) => {
+    //   const data = JSON.parse(e.data);
+
+    //   // 1. Handle incoming ICE Candidates
+    //   if (data.type === "ice") {
+    //     const candidate = new RTCIceCandidate(data.candidate);
+    //     // Only add candidate if remote description is set
+    //     if (peerRef.current.remoteDescription && peerRef.current.remoteDescription.type) {
+    //       try {
+    //         await peerRef.current.addIceCandidate(candidate);
+    //       } catch (err) {
+    //         console.error("ICE error:", err);
+    //       }
+    //     } else {
+    //       // Buffer the candidate for later
+    //       iceQueue.current.push(candidate);
+    //     }
+    //   }
+
+    //   // 2. Handle incoming Offer (If Doctor starts call)
+    //   if (data.type === "offer") {
+    //     await startCamera();
+    //     await peerRef.current.setRemoteDescription(new RTCSessionDescription(data.offer));
+
+    //     // Flush buffered ICE candidates
+    //     while (iceQueue.current.length > 0) {
+    //       await peerRef.current.addIceCandidate(iceQueue.current.shift());
+    //     }
+
+    //     const answer = await peerRef.current.createAnswer();
+    //     await peerRef.current.setLocalDescription(answer);
+    //     socketRef.current.send(JSON.stringify({ type: "answer", answer }));
+    //   }
+
+    //   // 3. Handle incoming Answer (If Patient started call)
+    //   if (data.type === "answer") {
+    //     await peerRef.current.setRemoteDescription(new RTCSessionDescription(data.answer));
+
+    //     // Flush buffered ICE candidates
+    //     while (iceQueue.current.length > 0) {
+    //       await peerRef.current.addIceCandidate(iceQueue.current.shift());
+    //     }
+    //   }
+
+    //   // 4. Handle Chat
+    //   if (data.type === "chat") {
+    //     setChatMessages((prev) => [...prev, data]);
+    //     if (activeSidebarRef.current !== "chat") {
+    //       setUnreadChat(true);
+    //     }
+    //   }
+    // };
+
     return () => {
       socketRef.current?.close();
       peerRef.current?.close();
@@ -267,7 +321,7 @@ const Patient = () => {
     // Connect to Django STT WebSocket
     sttSocketRef.current = new WebSocket(
       // `ws://127.0.0.1:8000/ws/stt/${roomId}/`,
-      `ws://127.0.0.1:8000/ws/stt/${roomId}/`,
+      `ws://192.168.10.155:8000/ws/stt/${roomId}/`,
     );
 
     sttSocketRef.current.onopen = () => {
