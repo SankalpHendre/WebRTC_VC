@@ -79,10 +79,10 @@ const RemoteVideo = ({ mode = "full", myStream, remoteStream, patientMuted, togg
                 </div>
             </div>
             <div className='info'>
-                <div style={{fontSize:'11px',fontWeight:'500'}}>
+                <div style={{fontSize:'12px',fontWeight:'600'}}>
                    {name}
                 </div>
-                <div style={{fontSize:'10px',fontWeight:'400'}}>
+                <div style={{fontSize:'10px',fontWeight:'600'}}>
                     29 | Female
                 </div>
             </div>

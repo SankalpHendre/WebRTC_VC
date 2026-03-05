@@ -12,6 +12,8 @@ import ViewTranscript from './components/ViewTranscript'
 import PatientFeedback from "./components/PatientFeedback";
 import SubmitFeedback from "./components/SubmitFeedback";
 import MinScreen from "./components/MinScreen";
+import MyCalendar from "./pages/MyCalendar";
+import './index.css'
 
 function App() {
   return (
@@ -26,6 +28,7 @@ function App() {
       <Route path="/patientfeedback" element={<PatientFeedback></PatientFeedback>} />
       <Route path="/thanks" element={<SubmitFeedback></SubmitFeedback>} />
       <Route path="/minscreen" element={<MinScreen></MinScreen>} />
+      <Route path="/cal" element={<MyCalendar/>} />
     </Routes>
   );
 }

@@ -4,8 +4,8 @@
   align-items: center;
   flex-direction: column;
   padding: 18px;
-  width: 2.7%;
-  height: 76.5%;
+  width: 5%;
+  height: 81%;
   border-radius: 16px;
   position: fixed;
   opacity: 1;
@@ -16,8 +16,7 @@
 }
 
 .rightsidebar-frame {
-  width: 16px;
-  height: 16px;
+
   border-radius: 12px;
   border-width: 1px;
   opacity: 1;

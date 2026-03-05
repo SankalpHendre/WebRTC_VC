@@ -6,7 +6,7 @@ import { MdCallEnd } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
 const PatientFeedback = () => {
     const [rating, setRating] = useState(0);
-    const navigate=useNavigate()
+    const navigate = useNavigate()
 
 
     return (
@@ -62,9 +62,10 @@ const PatientFeedback = () => {
                         </div>
 
                         <input className='text-area' type='textarea' placeholder='Share your experience or suggestions...'></input>
-                        <div className='button4' onClick={()=>navigate('/thanks')}>
-                            Submit Feedback
-                        </div>
+
+                    </div>
+                    <div className='button4' onClick={() => navigate('/thanks')}>
+                        Submit Feedback
                     </div>
 
                 </div>

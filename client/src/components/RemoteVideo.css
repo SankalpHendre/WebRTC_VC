@@ -69,7 +69,7 @@
 
 .mini-container {
     width: 100%;
-    height: 52vh;
+    height: 90%;
     padding: 10px;
 }
 
@@ -103,8 +103,8 @@
 }
 
 .info {
-    height: 30px;
-    width: 80px;
+    height: 50px;
+    width: 120px;
     border-radius: 14px;
     border-width: 1px;
     padding-top: 10px;
@@ -112,6 +112,11 @@
     padding-bottom: 10px;
     padding-left: 16px;
     position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
     top: 8px;
     left: 8px;
     color: white;
@@ -120,8 +125,8 @@
 }
 
 .time {
-    height: 10px;
-    width: 30px;
+    height: 40px;
+    width: 60px;
     border-radius: 14px;
     border-width: 1px;
     padding-top: 10px;
@@ -129,11 +134,14 @@
     padding-bottom: 10px;
     padding-left: 16px;
     position: absolute;
-    top: 65px;
+    top: 70px;
     left: 8px;
     color: white;
     background: rgba(151, 148, 148, 0.12);
     backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .time-align {
